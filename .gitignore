@@ -1,7 +1,6 @@
 # Python
 __pycache__/
 *.pyc
-rename_tree.py
 
 # Jupyter
 .ipynb_checkpoints/
@@ -26,3 +25,5 @@ extra-blocks/
 genes/
 global-blocks/
 mutations/
+groups/
+mut_split/

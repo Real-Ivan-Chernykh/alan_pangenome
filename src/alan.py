@@ -3,13 +3,14 @@ import os
 import pandas as pd
 import copy as cp
 import numpy as np
+from pathlib import Path
 
 
 def parse_args():
     parser = argparse.ArgumentParser(prog="AlAn", description="AlAn, version 2.0.0")
-    parser.add_argument("indir", nargs="?", default=os.getcwd(),
+    parser.add_argument("indir", nargs="?", type = Path, default=Path.cwd(),
                          help="input directory (default - current)")
-    parser.add_argument("outdir", nargs="?", default=os.getcwd(),
+    parser.add_argument("outdir", nargs="?", type = Path, default=Path.cwd(),
                          help="output directory (default - current)")
     parser.add_argument("-c", dest="out_excel", action="store_false", default=True,
                          help="output files type (default - excel, otherwise - csv)")
@@ -121,6 +122,8 @@ def main():
     table = pd.read_csv(f"{indir}/genes/partition-ungrouped.tsv", sep = "\t")
     table = table.iloc[:, :-1]
     table["gene_end"] = [False]*len(table)
+    block_table = pd.read_csv(indir/"pangenome/fragments.tsv", sep = "\t")
+    block_table["seq"] = block_table["genome"] + "&" + block_table["chromosome"]
     for gene, loc_table in table.groupby("gene"):
         loc_table_sort = loc_table.sort_values("gene_block_stop", ascending = False)
         table.loc[loc_table_sort.iloc[0].name, "gene_end"] = True
@@ -206,12 +209,18 @@ def main():
                 result["core_len"].append(core_stop - core_start + 1)
                 result["genes_num"].append(len(group_table))
                 seqs_counter = 0
+                loc_block = block_table[block_table["block"] == block_ori[0]]
                 for seq in seqs:
                     if seq in group_table["sequence"].unique():
-                        result[seq].append(True)
+                        result[seq].append("In group and block")
                         seqs_counter += 1
                     else:
-                        result[seq].append(False)
+                        seq_split = seq.split("&")
+                        short_seq = "&".join(seq_split[:2])
+                        if (loc_block["seq"] == short_seq).any():
+                            result[seq].append("In block, not in group")
+                        else:
+                            result[seq].append("Not in block or group")
                 last_coord = -1
                 try:
                     os.mkdir(f"{outdir}/groups")
