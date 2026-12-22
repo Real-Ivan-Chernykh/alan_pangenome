@@ -1,6 +1,8 @@
 # Python
 __pycache__/
 *.pyc
+compare_annotation_loss.py
+rename_tree.py
 
 # Jupyter
 .ipynb_checkpoints/
@@ -27,3 +29,8 @@ global-blocks/
 mutations/
 groups/
 mut_split/
+
+# Временные таблицы
+temp1.xlsx
+temp2.xlsx
+annotation_loss_gained.csv

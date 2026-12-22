@@ -208,17 +208,19 @@ def main():
                 result["core_stop"].append(core_stop + 1)
                 result["core_len"].append(core_stop - core_start + 1)
                 result["genes_num"].append(len(group_table))
-                seqs_counter = 0
+                seqs_in_group = 0
+                seqs_in_block = 0
                 loc_block = block_table[block_table["block"] == block_ori[0]]
                 for seq in seqs:
                     if seq in group_table["sequence"].unique():
                         result[seq].append("In group and block")
-                        seqs_counter += 1
+                        seqs_in_group += 1
                     else:
                         seq_split = seq.split("&")
                         short_seq = "&".join(seq_split[:2])
                         if (loc_block["seq"] == short_seq).any():
                             result[seq].append("In block, not in group")
+                            seqs_in_block += 1
                         else:
                             result[seq].append("Not in block or group")
                 last_coord = -1
@@ -263,12 +265,12 @@ def main():
                         result["wrong_start"].append("No mistake")
                         result["wrong_start_count"].append(0)
                         result["right_start_count"].append(result["genes_num"][-1])
-                if (result["genes_num"][-1] < result["seq_num"][-1]) and is_start and is_stop:
-                    if result["genes_num"][-1] > result["seq_num"][-1]/2:
+                if (seqs_in_block != 0) and is_start and is_stop:
+                    if seqs_in_group > (seqs_in_group + seqs_in_block)/2:
                         result["annotation_loss"].append("Annotation loss")
                     else:
                         result["annotation_loss"].append("Possible annotation loss")
-                    result["annotation_loss_count"].append(result["seq_num"][-1] - result["genes_num"][-1])
+                    result["annotation_loss_count"].append(seqs_in_block)
                     result["annotation_right_count"].append(result["genes_num"][-1])
                 else:
                     result["annotation_loss"].append("No mistake")
